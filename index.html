@@ -58,8 +58,10 @@ function renderTabs(){ $('#tabs').innerHTML=tabs.map(t=>`<div class="tab ${t.id=
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function render(){renderTabs();let t=current();$('#url').value=t.url||'';if(!t.url){showHome();return}showViewer(t.url)}
 function showHome(){ $('#content').innerHTML=`<div class="home"><div class="eyebrow">WELCOME TO NOVA</div><h1>Explore beyond<br><span>the ordinary.</span></h1><div class="subtitle">A fresh place to start your day on the web.</div><form class="search" id="searchForm"><input id="homeSearch" placeholder="Search the web or enter an address…" autofocus><button class="go">Search</button></form><div class="shortcuts"><a class="shortcut" href="#" data-url="https://www.youtube.com"><span class="dot">▶</span>YouTube</a><a class="shortcut" href="#" data-url="https://www.wikipedia.org"><span class="dot">W</span>Wikipedia</a><a class="shortcut" href="#" data-url="https://www.reddit.com"><span class="dot">r</span>Reddit</a><a class="shortcut" href="#" data-url="https://www.github.com"><span class="dot">⌘</span>GitHub</a></div><div class="section"><h3>YOUR NOVA</h3><span>Saved on this device</span></div><div class="bottomgrid"><div class="mini"><h4>☆ Bookmarks</h4><p>${bookmarks.length?bookmarks.length+' saved pages':'Your saved pages will appear here.'}</p></div><div class="mini"><h4>◷ Recent history</h4><p>${historyItems.length?historyItems.length+' recently visited pages':'Your browsing history starts here.'}</p></div></div></div>`;$('#searchForm').onsubmit=e=>{e.preventDefault();navigate($('#homeSearch').value)};document.querySelectorAll('[data-url]').forEach(a=>a.onclick=e=>{e.preventDefault();navigate(a.dataset.url)})}
+
 function showViewer(url) {
     let host;
+
     try {
         host = new URL(url).hostname;
     } catch {
@@ -77,17 +79,14 @@ function showViewer(url) {
                 </button>
             </div>
 
-            <div style="padding:10px 16px;background:#171422;
-                color:#a59db8;font-size:12px;text-align:center">
-                If this website doesn't display below,
-                use Open in Chrome.
+            <div style="padding:10px;background:#171422;
+                color:#a59db8;text-align:center;font-size:12px">
+                If this website won't load here, open it in Chrome.
             </div>
 
             <iframe
                 id="webframe"
                 src="${escapeHtml(url)}"
-                referrerpolicy="no-referrer"
-                sandbox="allow-forms allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
                 style="width:100%;flex:1;border:0;background:white"
                 title="Website preview">
             </iframe>
