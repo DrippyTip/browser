@@ -58,8 +58,46 @@ function renderTabs(){ $('#tabs').innerHTML=tabs.map(t=>`<div class="tab ${t.id=
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function render(){renderTabs();let t=current();$('#url').value=t.url||'';if(!t.url){showHome();return}showViewer(t.url)}
 function showHome(){ $('#content').innerHTML=`<div class="home"><div class="eyebrow">WELCOME TO NOVA</div><h1>Explore beyond<br><span>the ordinary.</span></h1><div class="subtitle">A fresh place to start your day on the web.</div><form class="search" id="searchForm"><input id="homeSearch" placeholder="Search the web or enter an address…" autofocus><button class="go">Search</button></form><div class="shortcuts"><a class="shortcut" href="#" data-url="https://www.youtube.com"><span class="dot">▶</span>YouTube</a><a class="shortcut" href="#" data-url="https://www.wikipedia.org"><span class="dot">W</span>Wikipedia</a><a class="shortcut" href="#" data-url="https://www.reddit.com"><span class="dot">r</span>Reddit</a><a class="shortcut" href="#" data-url="https://www.github.com"><span class="dot">⌘</span>GitHub</a></div><div class="section"><h3>YOUR NOVA</h3><span>Saved on this device</span></div><div class="bottomgrid"><div class="mini"><h4>☆ Bookmarks</h4><p>${bookmarks.length?bookmarks.length+' saved pages':'Your saved pages will appear here.'}</p></div><div class="mini"><h4>◷ Recent history</h4><p>${historyItems.length?historyItems.length+' recently visited pages':'Your browsing history starts here.'}</p></div></div></div>`;$('#searchForm').onsubmit=e=>{e.preventDefault();navigate($('#homeSearch').value)};document.querySelectorAll('[data-url]').forEach(a=>a.onclick=e=>{e.preventDefault();navigate(a.dataset.url)})}
-function showViewer(url){let host;try{host=new URL(url).hostname}catch{host=url}$('#content').innerHTML=`<div class="viewer"><div class="viewerhead"><span>◈</span><span>${escapeHtml(host)}</span><span style="flex:1"></span><button class="action" id="openExternal">Open in new tab ↗</button></div><iframe id="webframe" referrerpolicy="no-referrer" sandbox="allow-forms allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox" src="${escapeHtml(url)}" title="Website preview"></iframe></div>`;$('#openExternal').onclick=()=>window.open(url,'_blank','noopener,noreferrer');const frame=$('#webframe');let done=false;const timer=setTimeout(()=>{if(!done)showBlocked(url)},4500);frame.onload=()=>{done=true;clearTimeout(timer)}}
-function showBlocked(url){$('#content').innerHTML=`<div class="blocked"><div class="mark" style="margin:auto">N</div><h2>This site may not allow embedded viewing</h2><p>Many websites block display inside another website for security reasons. This is a browser limitation, not a Nova error.</p><button class="action" id="retry">Try again</button><button class="action" id="external">Open website in new tab ↗</button></div>`;$('#retry').onclick=()=>showViewer(url);$('#external').onclick=()=>window.open(url,'_blank','noopener,noreferrer')}
+function showViewer(url) {
+    let host;
+    try {
+        host = new URL(url).hostname;
+    } catch {
+        host = url;
+    }
+
+    $('#content').innerHTML = `
+        <div class="viewer">
+            <div class="viewerhead">
+                <span>◈</span>
+                <span>${escapeHtml(host)}</span>
+                <span style="flex:1"></span>
+                <button class="action" id="openExternal">
+                    Open in Chrome ↗
+                </button>
+            </div>
+
+            <div style="padding:10px 16px;background:#171422;
+                color:#a59db8;font-size:12px;text-align:center">
+                If this website doesn't display below,
+                use Open in Chrome.
+            </div>
+
+            <iframe
+                id="webframe"
+                src="${escapeHtml(url)}"
+                referrerpolicy="no-referrer"
+                sandbox="allow-forms allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
+                style="width:100%;flex:1;border:0;background:white"
+                title="Website preview">
+            </iframe>
+        </div>
+    `;
+
+    $('#openExternal').onclick = () => {
+        window.open(url, '_blank', 'noopener,noreferrer');
+    };
+}
 function navigate(raw){let url=safeUrl(raw);if(!url)return;let t=current();t.url=url;t.title=(()=>{try{return new URL(url).hostname.replace(/^www\./,'')}catch{return 'Search'}})();t.history=t.history.slice(0,t.pos+1);t.history.push(url);t.pos=t.history.length-1;historyItems.unshift({url,title:t.title,time:Date.now()});historyItems=historyItems.slice(0,100);storage.set('history',historyItems);render()}
 function newTab(){let t={id:nextId++,title:'New Tab',url:'',history:[],pos:-1};tabs.push(t);active=t.id;render()}
 function closeTab(id){if(tabs.length===1){tabs[0]={id:tabs[0].id,title:'New Tab',url:'',history:[],pos:-1};active=tabs[0].id}else{tabs=tabs.filter(t=>t.id!==id);if(active===id)active=tabs[tabs.length-1].id}render()}
